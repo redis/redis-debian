@@ -1,3 +1,9 @@
+redis (6:8.10.4-1rl1~@RELEASE@1) @RELEASE@; urgency=low
+
+  * Redis 8.10.4: https://github.com/redis/redis/releases/tag/8.10.4
+
+ -- Redis Team <redis@redis.io>  Fri, 04 Dec 2026 15:59:35 +0000
+
 redis (6:8.10.3-1rl1~@RELEASE@1) @RELEASE@; urgency=low
 
   * Redis 8.10.3: https://github.com/redis/redis/releases/tag/8.10.3
