@@ -26,7 +26,8 @@ runs:
                 BUILD_ARCH=arm64
                 ;;
             armhf)
-                BUILD_ARCH=armhf
+                # Cross-build from arm64: some arm64 hosts cannot execute 32-bit ARM code.
+                BUILD_ARCH=arm64
                 ;;
             *)
                 BUILD_ARCH=amd64
@@ -44,7 +45,12 @@ runs:
           sudo sbuild-adduser $USER
     - name: Prepare sbuild environment
       shell: bash
-      run: sudo ./setup_sbuild.sh ${{ inputs.dist }} ${{ env.BUILD_ARCH }}
+      env:
+        DIST: ${{ inputs.dist }}
+      run: |
+          sudo ./setup_sbuild.sh "$DIST" "$BUILD_ARCH"
+          # setup_sbuild.sh ignores errors, so fail here if the chroot was not created.
+          test -f "/var/lib/sbuild/${DIST}-${BUILD_ARCH}.tar.gz"
     - name: Get source package
       uses: actions/download-artifact@v7
       with:
