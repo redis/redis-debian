@@ -49,8 +49,8 @@ runs:
         DIST: ${{ inputs.dist }}
       run: |
           sudo ./setup_sbuild.sh "$DIST" "$BUILD_ARCH"
-          # setup_sbuild.sh ignores errors, so fail here if the chroot was not created.
-          test -f "/var/lib/sbuild/${DIST}-${BUILD_ARCH}.tar.gz"
+          # setup_sbuild.sh ignores errors, so fail here if the chroot was not created; sudo since /var/lib/sbuild is 2770.
+          sudo test -f "/var/lib/sbuild/${DIST}-${BUILD_ARCH}.tar.gz"
     - name: Get source package
       uses: actions/download-artifact@v7
       with:
