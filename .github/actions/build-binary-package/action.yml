@@ -59,6 +59,7 @@ runs:
     - name: Build binary package
       shell: bash
       run: |
+          # apt-utils: chroot's own apt solver for cross builds; sbuild's fallback copies the host's, which breaks on other distros.
           sudo sbuild \
             --nolog \
             --no-run-lintian \
@@ -66,7 +67,7 @@ runs:
             --build ${{ env.BUILD_ARCH }} \
             --dist ${{ inputs.dist }} \
             --build-dep-resolver=apt \
-            --chroot-setup-commands="apt-get update && apt-get install -y build-essential" \
+            --chroot-setup-commands="apt-get update && apt-get install -y build-essential apt-utils" \
             *.dsc
     - name: Upload binary package artifact
       uses: actions/upload-artifact@v7
