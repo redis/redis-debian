@@ -6,6 +6,8 @@ include /usr/share/dpkg/buildflags.mk
 ifneq ($(DEB_HOST_GNU_TYPE),$(DEB_BUILD_GNU_TYPE))
 CC = $(DEB_HOST_GNU_TYPE)-gcc
 export CC
+# tests/modules/Makefile hardcodes LD = gcc; only a make command-line value overrides it.
+CROSS_MAKE_ARGS = LD=$(CC)
 else
 # sbuild leaks CC=...-gcc on native builds; drop it so RediSearch picks clang-21.
 unexport CC
@@ -93,12 +95,12 @@ ifeq ($(WITH_MODULES),yes)
 	$(MAKE) -C modules install-rust INSTALL_RUST_TOOLCHAIN=yes
 ifneq ($(DEB_HOST_GNU_TYPE),$(DEB_BUILD_GNU_TYPE))
 	# Cross + modules: clang-21 is gated by <!cross>, so disable LTO.
-	dh_auto_build -- LTO=0
+	dh_auto_build -- LTO=0 $(CROSS_MAKE_ARGS)
 else
 	dh_auto_build
 endif
 else
-	dh_auto_build -- build redis
+	dh_auto_build -- build redis $(CROSS_MAKE_ARGS)
 endif
 
 override_dh_auto_test:
