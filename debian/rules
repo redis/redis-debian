@@ -11,6 +11,11 @@ else
 unexport CC
 endif
 
+ifneq ($(DEB_HOST_GNU_TYPE),$(DEB_BUILD_GNU_TYPE))
+# Mirror dh_auto_build's cross vars for install too; LD because tests/modules/Makefile hardcodes LD = gcc.
+CROSS_MAKE_ARGS = LD=$(CC) CXX=$(DEB_HOST_GNU_TYPE)-g++ PKG_CONFIG=$(DEB_HOST_GNU_TYPE)-pkg-config
+endif
+
 export CFLAGS CPPFLAGS LDFLAGS
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all,-format
 export DEB_LDFLAGS_MAINT_APPEND = -ldl -latomic
@@ -71,18 +76,18 @@ override_dh_auto_install:
 		sed -i '/usr\/local\/lib\/redis\/modules\/\*\.so/d' debian/redis-server.install; \
 		cp debian/conf-dist/redis.conf ./redis.conf; \
 	fi
-	dh_auto_install
+	dh_auto_install -- $(CROSS_MAKE_ARGS)
 
 override_dh_auto_build:
 ifeq ($(BUILD_WITH_MODULES),yes)
 ifneq ($(DEB_HOST_GNU_TYPE),$(DEB_BUILD_GNU_TYPE))
 	# Cross + modules: clang-21 is gated by <!cross>, so disable LTO.
-	dh_auto_build --parallel -- V=1 BUILD_TLS=yes LTO=0
+	dh_auto_build --parallel -- V=1 BUILD_TLS=yes LTO=0 $(CROSS_MAKE_ARGS)
 else
 	dh_auto_build --parallel -- V=1 BUILD_TLS=yes
 endif
 else
-	dh_auto_build --parallel -- V=1 BUILD_TLS=yes
+	dh_auto_build --parallel -- V=1 BUILD_TLS=yes $(CROSS_MAKE_ARGS)
 endif
 
 override_dh_auto_test:
