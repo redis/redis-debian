@@ -6,6 +6,8 @@ include /usr/share/dpkg/buildflags.mk
 ifneq ($(DEB_HOST_GNU_TYPE),$(DEB_BUILD_GNU_TYPE))
 CC = $(DEB_HOST_GNU_TYPE)-gcc
 export CC
+# Mirror dh_auto_build's cross vars for deploy too; LD because tests/modules/Makefile hardcodes LD = gcc.
+CROSS_MAKE_ARGS = LD=$(CC) CXX=$(DEB_HOST_GNU_TYPE)-g++ PKG_CONFIG=$(DEB_HOST_GNU_TYPE)-pkg-config
 else
 # sbuild leaks CC=...-gcc on native builds; drop it so RediSearch picks clang-21.
 unexport CC
@@ -75,14 +77,14 @@ override_dh_auto_install:
 	debian/bin/generate-systemd-service-files
 	cp debian/conf-dist/sentinel.conf ./sentinel.conf
 ifeq ($(WITH_MODULES),yes)
-	$(MAKE) deploy DESTDIR=$(CURDIR)/debian/tmp PREFIX=/usr/local
+	$(MAKE) deploy DESTDIR=$(CURDIR)/debian/tmp PREFIX=/usr/local $(CROSS_MAKE_ARGS)
 	# loadmodule lines must point at the final installed path, not the staging one.
 	$(MAKE) sync-redis-conf PREFIX=/usr/lib/redis/modules ASSUME_BUILT=1
 	mv -f redis-full.conf redis.conf
 	$(debianize-conf)
 else
 	sed -i '/usr\/local\/lib\/redis\/modules\/\*\.so/d' debian/redis-server.install
-	$(MAKE) deploy redis DESTDIR=$(CURDIR)/debian/tmp PREFIX=/usr/local
+	$(MAKE) deploy redis DESTDIR=$(CURDIR)/debian/tmp PREFIX=/usr/local $(CROSS_MAKE_ARGS)
 	$(MAKE) sync-redis-conf none
 	mv -f redis-full.conf redis.conf
 	$(debianize-conf)
@@ -93,12 +95,12 @@ ifeq ($(WITH_MODULES),yes)
 	$(MAKE) -C modules install-rust INSTALL_RUST_TOOLCHAIN=yes
 ifneq ($(DEB_HOST_GNU_TYPE),$(DEB_BUILD_GNU_TYPE))
 	# Cross + modules: clang-21 is gated by <!cross>, so disable LTO.
-	dh_auto_build -- LTO=0
+	dh_auto_build -- LTO=0 $(CROSS_MAKE_ARGS)
 else
 	dh_auto_build
 endif
 else
-	dh_auto_build -- build redis
+	dh_auto_build -- build redis $(CROSS_MAKE_ARGS)
 endif
 
 override_dh_auto_test:
