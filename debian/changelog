@@ -1,9 +1,3 @@
-redis (6:8.2.13-1rl1~@RELEASE@1) @RELEASE@; urgency=low
-
-  * Redis 8.2.13: https://github.com/redis/redis/releases/tag/8.2.13
-
- -- Redis Team <redis@redis.io>  Tue, 08 Dec 2026 07:29:51 +0000
-
 redis (6:8.2.12-1rl1~@RELEASE@1) @RELEASE@; urgency=low
 
   * Redis 8.2.12: https://github.com/redis/redis/releases/tag/8.2.12
