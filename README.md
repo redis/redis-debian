@@ -15,7 +15,7 @@ sudo apt-get update
 sudo apt-get install redis
 ```
 
-The repository signing key has the fingerprint `<NEW_DEB_FINGERPRINT>`. To check it:
+The repository signing key has the fingerprint `7D18B3118601AE8E7164060C1DAFBC586C45B649`. To check it:
 `gpg --show-keys /usr/share/keyrings/redis-archive-keyring.gpg`.
 
 > [!TIP]
@@ -67,7 +67,7 @@ The key that used to sign the packages on packages.redis.io has been **compromis
 | Key ID | `5F4349D6BF53AA0C` |
 | Downloaded from | `https://packages.redis.io/gpg` |
 
-Since `<DATE>`, https://packages.redis.io/deb is signed with a new key, and all existing package
+Since December 16, 2026, https://packages.redis.io/deb is signed with a new key, and all existing package
 versions were re-signed with it. If you installed the old key, remove it. This does not remove or
 stop any installed package.
 
@@ -91,14 +91,14 @@ replace `https://packages.redis.io/gpg` with `https://packages.redis.io/keys/deb
 With gpgv (Ubuntu, Debian 12 and older):
 
 ```text
-W: GPG error: https://packages.redis.io/deb jammy InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY <NEW_DEB_KEY_ID>
+W: GPG error: https://packages.redis.io/deb jammy InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 1DAFBC586C45B649
 E: The repository 'https://packages.redis.io/deb jammy InRelease' is not signed.
 ```
 
 With sqv (Debian 13 and newer):
 
 ```text
-W: OpenPGP signature verification failed: https://packages.redis.io/deb trixie InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key <NEW_DEB_FINGERPRINT>, which is needed to verify signature.
+W: OpenPGP signature verification failed: https://packages.redis.io/deb trixie InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 7D18B3118601AE8E7164060C1DAFBC586C45B649, which is needed to verify signature.
 E: The repository 'https://packages.redis.io/deb trixie InRelease' is not signed.
 ```
 
