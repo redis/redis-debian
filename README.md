@@ -2,13 +2,85 @@ This repository contains the debian/ubuntu package configuration and automation 
 
 The Debian package is derived from work done by [Chris Lea](https://github.com/chrislea).
 
+## Signing key change
+
+The key that used to sign the packages on packages.redis.io has been **compromised and is revoked**:
+
+| | |
+|---|---|
+| Fingerprint | `5431 8FA4 052D 1E61 A6B6  F7BB 5F43 49D6 BF53 AA0C` |
+| Key ID | `5F4349D6BF53AA0C` |
+| Downloaded from | `https://packages.redis.io/gpg` |
+
+Since `<DATE>`, https://packages.redis.io/deb is signed with a new key. All existing package versions
+were re-signed, so version pinning keeps working. (The rpm repository has its own new key, see
+[redis-rpm](https://github.com/redis/redis-rpm).)
+
+| | |
+|---|---|
+| Fingerprint | `<NEW_DEB_FINGERPRINT>` |
+| Download | `https://packages.redis.io/keys/deb` |
+
+**Remove the old key, even if you don't install anything right now.** APT trusts a key for every
+repository it is allowed to verify, not only for packages.redis.io, so whoever holds the
+compromised key can sign anything such a system would accept. Packages you already installed keep
+working: removing the key does not uninstall anything.
+
+1. Find every file that holds the old key:
+
+   ```sh
+   for f in /usr/share/keyrings/* /etc/apt/keyrings/* /etc/apt/trusted.gpg /etc/apt/trusted.gpg.d/*; do
+     gpg --show-keys "$f" 2>/dev/null | grep -q 54318FA4052D1E61A6B6F7BB5F4349D6BF53AA0C && echo "$f"
+   done
+   ```
+
+   Remove each file it prints, except `/etc/apt/trusted.gpg`: for that one, run
+   `sudo apt-key del 5F4349D6BF53AA0C`.
+
+2. Install the new key, and check its fingerprint before using it:
+
+   ```sh
+   curl -fsSL https://packages.redis.io/keys/deb | sudo gpg --dearmor --yes -o /usr/share/keyrings/redis-archive-keyring.gpg
+   sudo chmod 644 /usr/share/keyrings/redis-archive-keyring.gpg
+   gpg --show-keys /usr/share/keyrings/redis-archive-keyring.gpg   # must show <NEW_DEB_FINGERPRINT>
+   ```
+
+3. Point the source at that file, if it doesn't already, and update:
+
+   ```sh
+   echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/redis.list
+   sudo apt-get update
+   ```
+
+If you followed the earlier instructions, steps 2 and 3 overwrite the old keyring and source in place.
+In Dockerfiles and scripts, replace `https://packages.redis.io/gpg` with
+`https://packages.redis.io/keys/deb`.
+
+### Typical errors while the old key is still configured
+
+With gpgv (Ubuntu, Debian 12 and older):
+
+```text
+W: GPG error: https://packages.redis.io/deb jammy InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY <NEW_DEB_KEY_ID>
+E: The repository 'https://packages.redis.io/deb jammy InRelease' is not signed.
+```
+
+With sqv (Debian 13 and newer):
+
+```text
+W: OpenPGP signature verification failed: https://packages.redis.io/deb trixie InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key <NEW_DEB_FINGERPRINT>, which is needed to verify signature.
+E: The repository 'https://packages.redis.io/deb trixie InRelease' is not signed.
+```
+
+Both mean that the new key is not installed: follow the steps above.
+
 ## Redis Open Source - Install using Debian Advanced Package Tool (APT)
 
 Run the following commands:
 ```sh
 sudo apt-get update
 sudo apt-get install lsb-release curl gpg
-curl -fsSL https://packages.redis.io/gpg | sudo gpg --dearmor -o /usr/share/keyrings/redis-archive-keyring.gpg
+curl -fsSL https://packages.redis.io/keys/deb | sudo gpg --dearmor --yes -o /usr/share/keyrings/redis-archive-keyring.gpg
 sudo chmod 644 /usr/share/keyrings/redis-archive-keyring.gpg
 echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/redis.list
 sudo apt-get update
